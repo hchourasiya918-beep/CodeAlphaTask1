@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in – MiniShop</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="site" id="site-header"></header>
+  <main class="container">
+    <form class="panel form" id="form" novalidate>
+      <h1>Log in</h1>
+      <div id="error"></div>
+      <div class="field"><label for="email">Email</label><input id="email" type="email" required autocomplete="email"></div>
+      <div class="field"><label for="password">Password</label><input id="password" type="password" required autocomplete="current-password"></div>
+      <button class="btn block" id="submit" type="submit">Log in</button>
+      <p class="muted" style="text-align:center">New here? <a id="signup-link" href="/register.html" style="color:var(--brand)">Create an account</a></p>
+    </form>
+  </main>
+  <footer class="site">MiniShop demo store</footer>
+
+  <script src="/app.js"></script>
+  <script>
+    const next = safeNext(new URLSearchParams(location.search).get('next'));
+    document.getElementById('signup-link').href = '/register.html?next=' + encodeURIComponent(next);
+
+    initPage().then((user) => { if (user) location.href = next; });
+
+    document.getElementById('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submit');
+      const errBox = document.getElementById('error');
+      errBox.innerHTML = '';
+      btn.disabled = true;
+      try {
+        await API.post('/api/login', {
+          email: document.getElementById('email').value,
+          password: document.getElementById('password').value,
+        });
+        location.href = next;
+      } catch (err) {
+        errBox.innerHTML = `<div class="msg err">${esc(err.message)}</div>`;
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
