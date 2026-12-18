@@ -1,0 +1,16 @@
+{
+  "name": "mini-shop",
+  "version": "1.0.0",
+  "description": "Basic e-commerce site: product listings, cart, product details, orders, user accounts",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/logic.test.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

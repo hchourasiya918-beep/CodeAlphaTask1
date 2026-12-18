@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product – MiniShop</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="site" id="site-header"></header>
+  <main class="container" id="content"><p class="muted">Loading…</p></main>
+  <footer class="site">MiniShop demo store</footer>
+
+  <script src="/app.js"></script>
+  <script>
+    const content = document.getElementById('content');
+
+    function render(p) {
+      document.title = p.name + ' – MiniShop';
+      const out = p.stock === 0;
+      content.innerHTML = `
+        <div class="crumbs"><a href="/">Shop</a> / <a href="/?category=${encodeURIComponent(p.category)}">${esc(p.category)}</a> / ${esc(p.name)}</div>
+        <div class="detail">
+          <div class="thumb">${esc(p.emoji)}</div>
+          <div>
+            <span class="cat muted">${esc(p.category)}</span>
+            <h1>${esc(p.name)}</h1>
+            <div class="price">${money(p.price)}</div>
+            <p>${esc(p.description)}</p>
+            <p class="${p.stock > 0 && p.stock <= 10 ? 'stock-low' : 'muted'}">
+              ${out ? 'Out of stock' : p.stock <= 10 ? `Only ${p.stock} left` : 'In stock'}
+            </p>
+            ${out ? '' : `
+            <div style="display:flex; gap:12px; align-items:center; margin-top:18px;">
+              <div class="qty">
+                <button id="minus" aria-label="Decrease">−</button>
+                <span id="qty">1</span>
+                <button id="plus" aria-label="Increase">+</button>
+              </div>
+              <button class="btn" id="add">Add to cart</button>
+              <a class="btn secondary" href="/cart.html" id="go-cart" hidden>View cart</a>
+            </div>`}
+          </div>
+        </div>`;
+      if (out) return;
+      let qty = 1;
+      const qtyEl = document.getElementById('qty');
+      document.getElementById('minus').onclick = () => { qty = Math.max(1, qty - 1); qtyEl.textContent = qty; };
+      document.getElementById('plus').onclick = () => { qty = Math.min(p.stock, 99, qty + 1); qtyEl.textContent = qty; };
+      document.getElementById('add').onclick = () => {
+        Cart.add(p.id, qty);
+        toast(`Added ${qty} to cart`);
+        document.getElementById('go-cart').hidden = false;
+      };
+    }
+
+    (async () => {
+      await initPage();
+      const id = Number(new URLSearchParams(location.search).get('id'));
+      if (!Number.isInteger(id)) throw new Error('Product not found');
+      render(await API.get('/api/products/' + id));
+    })().catch((e) => {
+      content.innerHTML = `<p class="msg err">${esc(e.message)}</p><a class="btn secondary" href="/">Back to shop</a>`;
+    });
+  </script>
+</body>
+</html>

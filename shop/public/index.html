@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MiniShop</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="site" id="site-header"></header>
+  <main class="container">
+    <h1>All products</h1>
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="Search products…" aria-label="Search products">
+      <select id="category" aria-label="Category"><option value="">All categories</option></select>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="empty" hidden>No products match your search.</p>
+  </main>
+  <footer class="site">MiniShop demo store</footer>
+
+  <script src="/app.js"></script>
+  <script>
+    const grid = document.getElementById('grid');
+    const qEl = document.getElementById('q');
+    const catEl = document.getElementById('category');
+
+    function card(p) {
+      const out = p.stock === 0;
+      return `
+        <article class="card">
+          <a href="/product.html?id=${p.id}" class="thumb" aria-label="${esc(p.name)}">${esc(p.emoji)}</a>
+          <div class="body">
+            <span class="cat">${esc(p.category)}</span>
+            <a class="name" href="/product.html?id=${p.id}">${esc(p.name)}</a>
+            ${p.stock > 0 && p.stock <= 10 ? `<span class="stock-low">Only ${p.stock} left</span>` : ''}
+            <div class="actions">
+              <span class="price">${money(p.price)}</span>
+              <button class="btn small" data-add="${p.id}" ${out ? 'disabled' : ''}>${out ? 'Sold out' : 'Add to cart'}</button>
+            </div>
+          </div>
+        </article>`;
+    }
+
+    async function load() {
+      const params = new URLSearchParams();
+      if (qEl.value.trim()) params.set('q', qEl.value.trim());
+      if (catEl.value) params.set('category', catEl.value);
+      const products = await API.get('/api/products?' + params);
+      grid.innerHTML = products.map(card).join('');
+      document.getElementById('empty').hidden = products.length > 0;
+    }
+
+    grid.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-add]');
+      if (!btn) return;
+      Cart.add(Number(btn.dataset.add));
+      toast('Added to cart');
+    });
+
+    let t;
+    qEl.addEventListener('input', () => { clearTimeout(t); t = setTimeout(load, 250); });
+    catEl.addEventListener('change', load);
+
+    (async () => {
+      await initPage();
+      const cats = await API.get('/api/categories');
+      catEl.insertAdjacentHTML('beforeend', cats.map((c) => `<option>${esc(c)}</option>`).join(''));
+      const wanted = new URLSearchParams(location.search).get('category');
+      if (wanted && cats.includes(wanted)) catEl.value = wanted;
+      await load();
+    })().catch((e) => { grid.innerHTML = `<p class="msg err">${esc(e.message)}</p>`; });
+  </script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+shop/.session_secret
+node_modules/
+.env
+.env.*
