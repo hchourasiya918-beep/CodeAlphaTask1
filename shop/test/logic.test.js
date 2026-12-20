@@ -9,6 +9,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'shop-test-'));
 process.env.DB_FILE = path.join(tmp, 'test.db');
 process.env.SESSION_SECRET = 'test-secret';
 
+const db = require('../db');
 const svc = require('../services');
 const auth = require('../auth');
 
@@ -24,18 +25,46 @@ function throwsStatus(fn, status) {
 
 const ship = { name: 'Asha Rao', phone: '9876543210', address: '12 MG Road', city: 'Indore', pincode: '452001' };
 
-test('products are seeded, searchable and filterable', () => {
+test('products are seeded, searchable, filterable, and sortable', () => {
   const all = svc.listProducts();
   assert.ok(all.length >= 10);
+  assert.ok(all.every((p) => typeof p.image === 'string' && p.image.startsWith('/images/') && p.image.endsWith('.svg')));
   assert.ok(svc.listProducts({ q: 'earbuds' }).length === 1);
   assert.ok(svc.listProducts({ category: 'Books' }).every((p) => p.category === 'Books'));
   assert.deepStrictEqual(svc.listCategories(), ['Books', 'Electronics', 'Fashion', 'Home']);
   assert.strictEqual(svc.listProducts({ q: "x' OR '1'='1" }).length, 0); // parameterised queries
+  assert.strictEqual(svc.listProducts({ q: '%' }).length, 1); // matches literal "100%" only, not all products
+  assert.strictEqual(svc.listProducts({ q: '_' }).length, 0); // escaped LIKE wildcard
+
+  const asc = svc.listProducts({ sort: 'price_asc' });
+  for (let i = 1; i < asc.length; i++) assert.ok(asc[i].price >= asc[i - 1].price);
+  const desc = svc.listProducts({ sort: 'price_desc' });
+  for (let i = 1; i < desc.length; i++) assert.ok(desc[i].price <= desc[i - 1].price);
+  const byName = svc.listProducts({ sort: 'name_asc' });
+  for (let i = 1; i < byName.length; i++) assert.ok(byName[i].name.localeCompare(byName[i - 1].name) >= 0);
+  const fallback = svc.listProducts({ sort: 'DROP TABLE products' });
+  assert.strictEqual(fallback.length, all.length);
+  assert.strictEqual(fallback[0].id, 1);
+});
+
+test('inStock filter excludes out-of-stock products', () => {
+  const target = svc.getProduct(14);
+  db.prepare('UPDATE products SET stock = 0 WHERE id = ?').run(target.id);
+  try {
+    const inStock = svc.listProducts({ inStock: true });
+    assert.ok(!inStock.some((p) => p.id === target.id));
+    assert.strictEqual(svc.listProducts({ inStock: '1' }).length, inStock.length);
+    assert.ok(svc.listProducts().some((p) => p.id === target.id));
+  } finally {
+    db.prepare('UPDATE products SET stock = ? WHERE id = ?').run(target.stock, target.id);
+  }
 });
 
 test('product details / 404', () => {
   assert.strictEqual(svc.getProduct(1).name, 'Wireless Earbuds');
   throwsStatus(() => svc.getProduct(99999), 404);
+  throwsStatus(() => svc.getProduct('abc'), 404);
+  throwsStatus(() => svc.getProduct(1.5), 404);
 });
 
 let user;
@@ -68,6 +97,26 @@ test('passwords are hashed, session tokens are tamper-proof and expire', () => {
   assert.strictEqual(auth._verify('garbage'), null);
 });
 
+test('cookies handle malformed encoding and production Secure flag', () => {
+  const tok = auth.createSessionToken(42);
+  assert.strictEqual(auth.userIdFromRequest({ headers: { cookie: `bad=%E0%A4%A; session=${tok}` } }), 42);
+  assert.strictEqual(auth.userIdFromRequest({ headers: {} }), null);
+
+  const prevEnv = process.env.NODE_ENV;
+  process.env.NODE_ENV = 'production';
+  try {
+    let setHeader = '';
+    let clearHeader = '';
+    auth.setSessionCookie({ setHeader: (_k, v) => { setHeader = v; } }, 42);
+    auth.clearSessionCookie({ setHeader: (_k, v) => { clearHeader = v; } });
+    assert.ok(setHeader.includes('; Secure'));
+    assert.ok(clearHeader.includes('; Secure'));
+  } finally {
+    if (prevEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = prevEnv;
+  }
+});
+
 test('order: totals computed server-side, stock decremented, shipping rule', () => {
   const before = svc.getProduct(5).stock; // T-shirt, ₹499
   const o = svc.placeOrder(user.id, [{ id: 5, qty: 2 }], ship); // ₹998 < ₹999 -> shipping applies
@@ -91,6 +140,7 @@ test('order: client cannot set prices; bad input rejected', () => {
   throwsStatus(() => svc.placeOrder(user.id, [{ id: 1, qty: 0 }], ship), 400);
   throwsStatus(() => svc.placeOrder(user.id, [{ id: 1, qty: -3 }], ship), 400);
   throwsStatus(() => svc.placeOrder(user.id, [{ id: 1, qty: 1.5 }], ship), 400);
+  throwsStatus(() => svc.placeOrder(user.id, [{ id: 1, qty: 60 }, { id: 1, qty: 60 }], ship), 400);
   throwsStatus(() => svc.placeOrder(user.id, [{ id: 99999, qty: 1 }], ship), 404);
   throwsStatus(() => svc.placeOrder(user.id, [{ id: 1, qty: 1 }], { ...ship, pincode: '12' }), 400);
 });
@@ -110,7 +160,9 @@ test('orders are private to their owner', () => {
   assert.ok(mine.length >= 3);
   assert.strictEqual(svc.listOrders(other.id).length, 0);
   throwsStatus(() => svc.getOrder(other.id, mine[0].id), 404);
+  throwsStatus(() => svc.getOrder(user.id, 'abc'), 404);
 });
 
 console.log(`\n${passed} passed${process.exitCode ? ', with failures' : ''}`);
+db.close();
 fs.rmSync(tmp, { recursive: true, force: true });

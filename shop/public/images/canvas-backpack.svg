@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f5f5f4"/>
+      <stop offset="100%" stop-color="#e7e5e4"/>
+    </linearGradient>
+    <linearGradient id="canvas" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#576f5e"/>
+      <stop offset="100%" stop-color="#3c4f41"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1c1917" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#1c1917" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <ellipse cx="200" cy="248" rx="92" ry="14" fill="url(#shadow)"/>
+  <!-- Top handle -->
+  <path d="M174 70 Q200 38 226 70" fill="none" stroke="#8b5e34" stroke-width="10" stroke-linecap="round"/>
+  <!-- Side pockets -->
+  <rect x="114" y="146" width="22" height="72" rx="10" fill="#2f3f34"/>
+  <rect x="264" y="146" width="22" height="72" rx="10" fill="#2f3f34"/>
+  <!-- Main body -->
+  <rect x="126" y="66" width="148" height="174" rx="34" fill="url(#canvas)"/>
+  <!-- Top flap -->
+  <path d="M128 106 Q128 66 168 66 H232 Q272 66 272 106 L272 128 Q200 144 128 128 Z" fill="#465c4c"/>
+  <!-- Front pocket -->
+  <rect x="148" y="160" width="104" height="62" rx="14" fill="#465c4c" stroke="#2f3f34" stroke-width="1.5"/>
+  <line x1="158" y1="172" x2="242" y2="172" stroke="#1e2920" stroke-width="3" stroke-linecap="round"/>
+  <!-- Leather straps -->
+  <rect x="164" y="102" width="12" height="78" rx="4" fill="#9c6644"/>
+  <rect x="224" y="102" width="12" height="78" rx="4" fill="#9c6644"/>
+  <!-- Brass buckles -->
+  <rect x="162" y="146" width="16" height="12" rx="3" fill="#eab308"/>
+  <rect x="222" y="146" width="16" height="12" rx="3" fill="#eab308"/>
+</svg>

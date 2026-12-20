@@ -12,22 +12,50 @@ class HttpError extends Error {
 const FREE_SHIPPING_THRESHOLD = 99900; // paise (₹999)
 const SHIPPING_FEE = 4900; // paise (₹49)
 
+function parsePositiveId(raw) {
+  const id = Number(raw);
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+function slugify(name) {
+  return String(name || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function withProductImage(p) {
+  return p ? { ...p, image: `/images/${slugify(p.name)}.svg` } : p;
+}
+
+const SORT_CLAUSES = {
+  featured: 'ORDER BY id ASC',
+  price_asc: 'ORDER BY price ASC, id ASC',
+  price_desc: 'ORDER BY price DESC, id ASC',
+  name_asc: 'ORDER BY name COLLATE NOCASE ASC, id ASC',
+};
+
 // ---------- Products ----------
-function listProducts({ q, category } = {}) {
+function listProducts({ q, category, sort, inStock } = {}) {
   const where = [];
   const args = [];
   if (q && String(q).trim()) {
-    where.push('(name LIKE ? OR description LIKE ?)');
-    const like = `%${String(q).trim()}%`;
+    where.push("(name LIKE ? ESCAPE '\\' OR description LIKE ? ESCAPE '\\')");
+    const escaped = String(q).trim().replace(/[\\%_]/g, '\\$&');
+    const like = `%${escaped}%`;
     args.push(like, like);
   }
   if (category && String(category).trim()) {
     where.push('category = ?');
     args.push(String(category).trim());
   }
+  if (inStock === true || inStock === '1' || inStock === 'true') {
+    where.push('stock > 0');
+  }
+  const orderBy = Object.prototype.hasOwnProperty.call(SORT_CLAUSES, sort) ? SORT_CLAUSES[sort] : SORT_CLAUSES.featured;
   const sql =
-    'SELECT * FROM products' + (where.length ? ' WHERE ' + where.join(' AND ') : '') + ' ORDER BY id';
-  return db.prepare(sql).all(...args);
+    'SELECT * FROM products' + (where.length ? ' WHERE ' + where.join(' AND ') : '') + ' ' + orderBy;
+  return db.prepare(sql).all(...args).map(withProductImage);
 }
 
 function listCategories() {
@@ -35,9 +63,10 @@ function listCategories() {
 }
 
 function getProduct(id) {
-  const p = db.prepare('SELECT * FROM products WHERE id = ?').get(Number(id));
+  const numId = parsePositiveId(id);
+  const p = numId ? db.prepare('SELECT * FROM products WHERE id = ?').get(numId) : null;
   if (!p) throw new HttpError(404, 'Product not found');
-  return p;
+  return withProductImage(p);
 }
 
 // ---------- Users ----------
@@ -100,12 +129,14 @@ function placeOrder(userId, items, shipping) {
   // Merge duplicate lines and validate quantities.
   const wanted = new Map();
   for (const it of items) {
-    const id = Number(it && it.id);
+    const id = parsePositiveId(it && it.id);
     const qty = Number(it && it.qty);
-    if (!Number.isInteger(id) || !Number.isInteger(qty) || qty < 1 || qty > 99) {
+    if (!id || !Number.isInteger(qty) || qty < 1 || qty > 99) {
       throw new HttpError(400, 'Invalid item in cart');
     }
-    wanted.set(id, (wanted.get(id) || 0) + qty);
+    const merged = (wanted.get(id) || 0) + qty;
+    if (merged > 99) throw new HttpError(400, 'Maximum quantity per item is 99');
+    wanted.set(id, merged);
   }
   const ship = validateShipping(shipping);
 
@@ -153,9 +184,13 @@ function placeOrder(userId, items, shipping) {
 }
 
 function getOrder(userId, orderId) {
-  const o = db.prepare('SELECT * FROM orders WHERE id = ? AND user_id = ?').get(Number(orderId), userId);
+  const numId = parsePositiveId(orderId);
+  const o = numId ? db.prepare('SELECT * FROM orders WHERE id = ? AND user_id = ?').get(numId, userId) : null;
   if (!o) throw new HttpError(404, 'Order not found');
-  o.items = db.prepare('SELECT product_id, name, unit_price, quantity FROM order_items WHERE order_id = ? ORDER BY id').all(o.id);
+  o.items = db
+    .prepare('SELECT product_id, name, unit_price, quantity FROM order_items WHERE order_id = ? ORDER BY id')
+    .all(o.id)
+    .map(withProductImage);
   return o;
 }
 

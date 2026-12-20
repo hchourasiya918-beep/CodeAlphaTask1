@@ -3,49 +3,65 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sign up – MiniShop</title>
+  <title>Create Account – MiniShop</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/style.css">
 </head>
-<body>
+<body data-auth-mode="register">
   <header class="site" id="site-header"></header>
+
   <main class="container">
-    <form class="panel form" id="form" novalidate>
-      <h1>Create account</h1>
-      <div id="error"></div>
-      <div class="field"><label for="name">Full name</label><input id="name" required autocomplete="name"></div>
-      <div class="field"><label for="email">Email</label><input id="email" type="email" required autocomplete="email"></div>
-      <div class="field"><label for="password">Password</label><input id="password" type="password" required minlength="8" autocomplete="new-password"><small class="muted">At least 8 characters</small></div>
-      <button class="btn block" id="submit" type="submit">Sign up</button>
-      <p class="muted" style="text-align:center">Already have an account? <a id="login-link" href="/login.html" style="color:var(--brand)">Log in</a></p>
-    </form>
+    <div class="auth-wrap">
+      <aside class="auth-aside">
+        <div>
+          <h2>Create your MiniShop account.</h2>
+          <p>Start shopping curated essentials with fast, transparent, server-verified checkout.</p>
+        </div>
+        <ul class="auth-list">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Instant checkout with Pay on Delivery (Demo)</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Keep all your past orders neatly organized</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Private account data &amp; strict session security</span>
+          </li>
+        </ul>
+      </aside>
+
+      <form class="auth-form" id="form" novalidate>
+        <h1>Create account</h1>
+        <p class="muted small-text mt-2">It takes less than a minute to get started.</p>
+        <div id="error" class="mt-3"></div>
+        <div class="field">
+          <label for="name">Full name</label>
+          <input id="name" required autocomplete="name" placeholder="e.g. Asha Rao">
+        </div>
+        <div class="field">
+          <label for="email">Email address</label>
+          <input id="email" type="email" required autocomplete="email" placeholder="you@example.com">
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="pw-wrap">
+            <input id="password" type="password" required minlength="8" autocomplete="new-password" placeholder="Create a strong password">
+            <button type="button" class="pw-toggle" id="pw-toggle" aria-label="Show password" aria-pressed="false">Show</button>
+          </div>
+          <span class="field-hint">Use at least 8 characters.</span>
+        </div>
+        <button class="btn dark block mt-3" id="submit" type="submit">Create account</button>
+        <p class="auth-switch">Already have an account? <a id="alt-auth-link" href="/login.html">Log in</a></p>
+      </form>
+    </div>
   </main>
-  <footer class="site">MiniShop demo store</footer>
+
+  <footer id="site-footer"></footer>
 
   <script src="/app.js"></script>
-  <script>
-    const next = safeNext(new URLSearchParams(location.search).get('next'));
-    document.getElementById('login-link').href = '/login.html?next=' + encodeURIComponent(next);
-
-    initPage().then((user) => { if (user) location.href = next; });
-
-    document.getElementById('form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById('submit');
-      const errBox = document.getElementById('error');
-      errBox.innerHTML = '';
-      btn.disabled = true;
-      try {
-        await API.post('/api/register', {
-          name: document.getElementById('name').value,
-          email: document.getElementById('email').value,
-          password: document.getElementById('password').value,
-        });
-        location.href = next;
-      } catch (err) {
-        errBox.innerHTML = `<div class="msg err">${esc(err.message)}</div>`;
-        btn.disabled = false;
-      }
-    });
-  </script>
+  <script src="/js/auth.js"></script>
 </body>
 </html>

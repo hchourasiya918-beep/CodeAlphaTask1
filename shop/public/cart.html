@@ -3,91 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Your cart – MiniShop</title>
+  <title>Shopping Cart – MiniShop</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+  <a class="skip-link" href="#content">Skip to cart</a>
   <header class="site" id="site-header"></header>
+
   <main class="container">
-    <h1>Your cart</h1>
-    <div id="content"><p class="muted">Loading…</p></div>
+    <div class="page-head">
+      <div>
+        <h1>Shopping cart</h1>
+        <p class="page-sub">Review your items and shipping estimate before checkout.</p>
+      </div>
+    </div>
+    <div id="content"><p class="muted">Loading your cart&hellip;</p></div>
   </main>
-  <footer class="site">MiniShop demo store</footer>
+
+  <footer id="site-footer"></footer>
 
   <script src="/app.js"></script>
-  <script>
-    const content = document.getElementById('content');
-    const FREE_OVER = 99900, FEE = 4900; // mirrors the server; the server is the source of truth
-
-    async function render() {
-      const cart = Cart.get();
-      if (cart.length === 0) {
-        content.innerHTML = `<div class="empty"><p>Your cart is empty.</p><a class="btn" href="/">Start shopping</a></div>`;
-        return;
-      }
-      // Fetch current product data (prices, stock) for each cart line.
-      const products = await Promise.all(
-        cart.map((i) => API.get('/api/products/' + i.id).catch(() => null))
-      );
-      // Drop products that no longer exist.
-      const lines = [];
-      cart.forEach((i, idx) => {
-        if (products[idx]) lines.push({ p: products[idx], qty: Math.min(i.qty, Math.max(products[idx].stock, 1)) });
-        else Cart.remove(i.id);
-      });
-      if (lines.length === 0) return render();
-
-      const subtotal = lines.reduce((s, l) => s + l.p.price * l.qty, 0);
-      const fee = subtotal >= FREE_OVER ? 0 : FEE;
-
-      content.innerHTML = `
-        <div class="two-col">
-          <div class="panel">
-            ${lines.map(({ p, qty }) => `
-              <div class="line">
-                <a class="thumb" href="/product.html?id=${p.id}">${esc(p.emoji)}</a>
-                <div>
-                  <a href="/product.html?id=${p.id}"><strong>${esc(p.name)}</strong></a>
-                  <div class="muted">${money(p.price)} each</div>
-                  <button class="linklike muted" data-remove="${p.id}">Remove</button>
-                  ${p.stock === 0 ? '<div class="stock-low">Out of stock – remove to continue</div>' : ''}
-                </div>
-                <div class="qty">
-                  <button data-dec="${p.id}" aria-label="Decrease">−</button>
-                  <span>${qty}</span>
-                  <button data-inc="${p.id}" aria-label="Increase" ${qty >= p.stock ? 'disabled' : ''}>+</button>
-                </div>
-                <div class="line-total price">${money(p.price * qty)}</div>
-              </div>`).join('')}
-          </div>
-          <aside class="panel">
-            <h2>Order summary</h2>
-            <div class="summary-row"><span>Subtotal</span><span>${money(subtotal)}</span></div>
-            <div class="summary-row"><span>Shipping</span><span>${fee === 0 ? 'Free' : money(fee)}</span></div>
-            ${fee > 0 ? `<p class="muted" style="font-size:.85rem">Free shipping on orders over ${money(FREE_OVER)}</p>` : ''}
-            <div class="summary-row total"><span>Total</span><span>${money(subtotal + fee)}</span></div>
-            <a class="btn block" href="/checkout.html" style="margin-top:14px"
-               ${lines.some((l) => l.p.stock === 0) ? 'hidden' : ''}>Proceed to checkout</a>
-          </aside>
-        </div>`;
-
-      // Keep stored quantities in sync with the clamped values shown.
-      Cart.save(lines.map((l) => ({ id: l.p.id, qty: l.qty })));
-    }
-
-    content.addEventListener('click', async (e) => {
-      const t = e.target.closest('button');
-      if (!t) return;
-      const find = (id) => Cart.get().find((i) => i.id === Number(id));
-      if (t.dataset.inc) Cart.setQty(Number(t.dataset.inc), find(t.dataset.inc).qty + 1);
-      else if (t.dataset.dec) Cart.setQty(Number(t.dataset.dec), find(t.dataset.dec).qty - 1);
-      else if (t.dataset.remove) Cart.remove(Number(t.dataset.remove));
-      else return;
-      await render();
-    });
-
-    (async () => { await initPage(); await render(); })()
-      .catch((e) => { content.innerHTML = `<p class="msg err">${esc(e.message)}</p>`; });
-  </script>
+  <script src="/js/cart.js"></script>
 </body>
 </html>

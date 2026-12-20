@@ -62,7 +62,13 @@ function parseCookies(header) {
   for (const part of String(header || '').split(';')) {
     const i = part.indexOf('=');
     if (i < 0) continue;
-    out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+    const key = part.slice(0, i).trim();
+    const raw = part.slice(i + 1).trim();
+    try {
+      out[key] = decodeURIComponent(raw);
+    } catch {
+      out[key] = raw;
+    }
   }
   return out;
 }
@@ -72,21 +78,25 @@ function createSessionToken(userId) {
 }
 
 function userIdFromRequest(req) {
-  const token = parseCookies(req.headers.cookie)[COOKIE_NAME];
+  const token = parseCookies(req && req.headers && req.headers.cookie)[COOKIE_NAME];
   const payload = verify(token);
   return payload ? payload.uid : null;
 }
 
-function setSessionCookie(res, userId) {
+function cookieAttributes() {
   const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
+  return `HttpOnly; SameSite=Lax; Path=/${secure}`;
+}
+
+function setSessionCookie(res, userId) {
   res.setHeader(
     'Set-Cookie',
-    `${COOKIE_NAME}=${createSessionToken(userId)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${SESSION_SECONDS}${secure}`
+    `${COOKIE_NAME}=${createSessionToken(userId)}; Max-Age=${SESSION_SECONDS}; ${cookieAttributes()}`
   );
 }
 
 function clearSessionCookie(res) {
-  res.setHeader('Set-Cookie', `${COOKIE_NAME}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`);
+  res.setHeader('Set-Cookie', `${COOKIE_NAME}=; Max-Age=0; ${cookieAttributes()}`);
 }
 
 module.exports = {

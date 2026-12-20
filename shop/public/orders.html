@@ -3,55 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My orders – MiniShop</title>
+  <title>My Orders – MiniShop</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+  <a class="skip-link" href="#content">Skip to orders</a>
   <header class="site" id="site-header"></header>
+
   <main class="container">
-    <h1>My orders</h1>
+    <div class="page-head">
+      <div>
+        <h1>My orders</h1>
+        <p class="page-sub" id="orders-subtitle">View past purchases and quickly reorder your favorites.</p>
+      </div>
+      <a class="btn secondary small" href="/">Browse catalog</a>
+    </div>
     <div id="banner"></div>
-    <div id="content"><p class="muted">Loading…</p></div>
+    <div id="content"><p class="muted">Loading your orders&hellip;</p></div>
   </main>
-  <footer class="site">MiniShop demo store</footer>
+
+  <footer id="site-footer"></footer>
 
   <script src="/app.js"></script>
-  <script>
-    const content = document.getElementById('content');
-
-    function orderCard(o) {
-      const when = new Date(o.created_at.replace(' ', 'T') + 'Z').toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
-      return `
-        <section class="panel order">
-          <div class="order-head">
-            <div><strong>Order #${o.id}</strong> <span class="muted">· ${esc(when)}</span></div>
-            <span class="status">${esc(o.status)}</span>
-          </div>
-          <table>
-            ${o.items.map((i) => `<tr><td>${esc(i.name)} × ${i.quantity}</td><td>${money(i.unit_price * i.quantity)}</td></tr>`).join('')}
-            <tr><td class="muted">Shipping</td><td>${o.shipping_fee ? money(o.shipping_fee) : 'Free'}</td></tr>
-            <tr><td><strong>Total</strong></td><td><strong>${money(o.total)}</strong></td></tr>
-          </table>
-          <p class="muted" style="margin:10px 0 0; font-size:.9rem">
-            Ship to: ${esc(o.ship_name)}, ${esc(o.ship_address)}, ${esc(o.ship_city)} ${esc(o.ship_pincode)} · ${esc(o.ship_phone)}
-          </p>
-        </section>`;
-    }
-
-    (async () => {
-      const user = await initPage();
-      if (!user) { location.href = '/login.html?next=' + encodeURIComponent('/orders.html'); return; }
-
-      const placed = new URLSearchParams(location.search).get('placed');
-      if (placed && /^\d+$/.test(placed)) {
-        document.getElementById('banner').innerHTML =
-          `<div class="msg ok">🎉 Thank you! Your order #${esc(placed)} has been placed.</div>`;
-      }
-      const orders = await API.get('/api/orders');
-      content.innerHTML = orders.length
-        ? orders.map(orderCard).join('')
-        : `<div class="empty"><p>You haven't placed any orders yet.</p><a class="btn" href="/">Start shopping</a></div>`;
-    })().catch((e) => { content.innerHTML = `<p class="msg err">${esc(e.message)}</p>`; });
-  </script>
+  <script src="/js/orders.js"></script>
 </body>
 </html>

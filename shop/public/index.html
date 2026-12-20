@@ -3,73 +3,104 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MiniShop</title>
+  <meta name="description" content="MiniShop — curated everyday essentials across electronics, fashion, home living, and books.">
+  <title>MiniShop — Modern Everyday Essentials</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+  <a class="skip-link" href="#catalog">Skip to products</a>
   <header class="site" id="site-header"></header>
+
   <main class="container">
-    <h1>All products</h1>
-    <div class="toolbar">
-      <input type="search" id="q" placeholder="Search products…" aria-label="Search products">
-      <select id="category" aria-label="Category"><option value="">All categories</option></select>
-    </div>
-    <div class="grid" id="grid"></div>
-    <p class="empty" id="empty" hidden>No products match your search.</p>
+    <section class="hero" aria-label="Featured collection">
+      <div>
+        <span class="hero-eyebrow">New Season Collection</span>
+        <h1>Everyday essentials, thoughtfully picked.</h1>
+        <p>Quality electronics, wardrobe staples, home accents, and bestselling books — with transparent pricing, real-time stock, and fast checkout.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#catalog">Shop collection</a>
+          <a class="btn ghost-light" href="/?category=Electronics" data-jump-cat="Electronics">Explore tech</a>
+        </div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <a class="hero-tile" href="/product.html?id=1"><img src="/images/wireless-earbuds.svg" alt="Wireless Earbuds" width="400" height="300"></a>
+        <a class="hero-tile" href="/product.html?id=2"><img src="/images/smart-watch.svg" alt="Smart Watch" width="400" height="300"></a>
+        <a class="hero-tile" href="/product.html?id=10"><img src="/images/desk-lamp.svg" alt="Desk Lamp" width="400" height="300"></a>
+        <a class="hero-tile" href="/product.html?id=7"><img src="/images/running-shoes.svg" alt="Running Shoes" width="400" height="300"></a>
+      </div>
+    </section>
+
+    <section class="trust-strip" aria-label="Store highlights">
+      <div class="trust-item">
+        <div class="trust-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        </div>
+        <div><strong>Free Shipping</strong><span>On orders over ₹999</span></div>
+      </div>
+      <div class="trust-item">
+        <div class="trust-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </div>
+        <div><strong>Server-Verified Pricing</strong><span>Safe atomic checkout</span></div>
+      </div>
+      <div class="trust-item">
+        <div class="trust-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        </div>
+        <div><strong>Easy 7-Day Returns</strong><span>Simple, hassle-free policy</span></div>
+      </div>
+      <div class="trust-item">
+        <div class="trust-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div><strong>Quick Dispatch</strong><span>Ships within 24 hours</span></div>
+      </div>
+    </section>
+
+    <section id="catalog" aria-labelledby="catalog-title">
+      <div class="catalog-header">
+        <h2 id="catalog-title">Shop catalog</h2>
+        <span class="result-count" id="result-count">Loading&hellip;</span>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="q" placeholder="Search headphones, cotton tee, habits&hellip;" aria-label="Search products">
+            <button type="button" class="search-clear" id="q-clear" aria-label="Clear search" hidden>&times;</button>
+          </div>
+          <label class="toggle-label">
+            <input type="checkbox" id="in-stock">
+            <span>In stock only</span>
+          </label>
+          <select id="sort" class="sort-select" aria-label="Sort products">
+            <option value="featured">Sort: Featured</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+            <option value="name_asc">Name: A to Z</option>
+          </select>
+        </div>
+        <div class="chips" id="category-chips" role="group" aria-label="Filter by category"></div>
+      </div>
+
+      <div class="grid" id="grid"></div>
+
+      <div class="empty" id="empty" hidden>
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <h2>No matching products</h2>
+        <p>Try adjusting your search query, category filter, or stock preference.</p>
+        <button type="button" class="btn secondary" id="reset-filters">Clear all filters</button>
+      </div>
+    </section>
   </main>
-  <footer class="site">MiniShop demo store</footer>
+
+  <footer id="site-footer"></footer>
 
   <script src="/app.js"></script>
-  <script>
-    const grid = document.getElementById('grid');
-    const qEl = document.getElementById('q');
-    const catEl = document.getElementById('category');
-
-    function card(p) {
-      const out = p.stock === 0;
-      return `
-        <article class="card">
-          <a href="/product.html?id=${p.id}" class="thumb" aria-label="${esc(p.name)}">${esc(p.emoji)}</a>
-          <div class="body">
-            <span class="cat">${esc(p.category)}</span>
-            <a class="name" href="/product.html?id=${p.id}">${esc(p.name)}</a>
-            ${p.stock > 0 && p.stock <= 10 ? `<span class="stock-low">Only ${p.stock} left</span>` : ''}
-            <div class="actions">
-              <span class="price">${money(p.price)}</span>
-              <button class="btn small" data-add="${p.id}" ${out ? 'disabled' : ''}>${out ? 'Sold out' : 'Add to cart'}</button>
-            </div>
-          </div>
-        </article>`;
-    }
-
-    async function load() {
-      const params = new URLSearchParams();
-      if (qEl.value.trim()) params.set('q', qEl.value.trim());
-      if (catEl.value) params.set('category', catEl.value);
-      const products = await API.get('/api/products?' + params);
-      grid.innerHTML = products.map(card).join('');
-      document.getElementById('empty').hidden = products.length > 0;
-    }
-
-    grid.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-add]');
-      if (!btn) return;
-      Cart.add(Number(btn.dataset.add));
-      toast('Added to cart');
-    });
-
-    let t;
-    qEl.addEventListener('input', () => { clearTimeout(t); t = setTimeout(load, 250); });
-    catEl.addEventListener('change', load);
-
-    (async () => {
-      await initPage();
-      const cats = await API.get('/api/categories');
-      catEl.insertAdjacentHTML('beforeend', cats.map((c) => `<option>${esc(c)}</option>`).join(''));
-      const wanted = new URLSearchParams(location.search).get('category');
-      if (wanted && cats.includes(wanted)) catEl.value = wanted;
-      await load();
-    })().catch((e) => { grid.innerHTML = `<p class="msg err">${esc(e.message)}</p>`; });
-  </script>
+  <script src="/js/home.js"></script>
 </body>
 </html>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f7f7f4"/>
+      <stop offset="100%" stop-color="#ebe9e1"/>
+    </linearGradient>
+    <linearGradient id="cone" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#fde68a" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1c1917" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#1c1917" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <!-- Light cone -->
+  <polygon points="212,118 292,148 336,246 154,246" fill="url(#cone)"/>
+  <ellipse cx="176" cy="242" rx="76" ry="12" fill="url(#shadow)"/>
+  <!-- Base -->
+  <ellipse cx="170" cy="234" rx="52" ry="12" fill="#1e293b"/>
+  <rect x="118" y="224" width="104" height="10" rx="5" fill="#334155"/>
+  <!-- Arms -->
+  <line x1="170" y1="224" x2="124" y2="146" stroke="#1e293b" stroke-width="10" stroke-linecap="round"/>
+  <line x1="124" y1="146" x2="218" y2="86" stroke="#1e293b" stroke-width="9" stroke-linecap="round"/>
+  <!-- Brass joints -->
+  <circle cx="170" cy="222" r="9" fill="#d97706"/>
+  <circle cx="124" cy="146" r="10" fill="#d97706"/>
+  <circle cx="218" cy="86" r="9" fill="#d97706"/>
+  <!-- Lamp shade -->
+  <g transform="translate(222 88) rotate(24)">
+    <path d="M-12 -14 L18 -14 L46 42 L-38 42 Z" fill="#0f172a"/>
+    <ellipse cx="4" cy="42" rx="42" ry="10" fill="#fef3c7"/>
+    <ellipse cx="4" cy="42" rx="14" ry="5" fill="#fbbf24"/>
+  </g>
+</svg>

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f1f5f9"/>
+      <stop offset="100%" stop-color="#e0e7ff"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0f172a" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <ellipse cx="200" cy="236" rx="126" ry="16" fill="url(#shadow)"/>
+  <!-- Sound waves -->
+  <path d="M312 124 q18 26 0 52" fill="none" stroke="#6366f1" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
+  <path d="M326 112 q26 38 0 76" fill="none" stroke="#6366f1" stroke-width="3" stroke-linecap="round" opacity="0.25"/>
+  <path d="M88 124 q-18 26 0 52" fill="none" stroke="#6366f1" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
+  <!-- Strap loop -->
+  <path d="M98 116 Q88 94 114 96" fill="none" stroke="#c2410c" stroke-width="7" stroke-linecap="round"/>
+  <!-- Speaker cylinder -->
+  <rect x="92" y="102" width="216" height="122" rx="44" fill="url(#body)"/>
+  <!-- Mesh texture lines -->
+  <g stroke="#475569" stroke-width="1.5" opacity="0.55">
+    <line x1="130" y1="108" x2="130" y2="218"/>
+    <line x1="146" y1="106" x2="146" y2="220"/>
+    <line x1="162" y1="105" x2="162" y2="221"/>
+    <line x1="178" y1="105" x2="178" y2="221"/>
+    <line x1="194" y1="105" x2="194" y2="221"/>
+    <line x1="210" y1="105" x2="210" y2="221"/>
+    <line x1="226" y1="105" x2="226" y2="221"/>
+    <line x1="242" y1="106" x2="242" y2="220"/>
+    <line x1="258" y1="108" x2="258" y2="218"/>
+  </g>
+  <!-- Drivers -->
+  <circle cx="152" cy="164" r="30" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+  <circle cx="152" cy="164" r="14" fill="#0f172a"/>
+  <circle cx="248" cy="164" r="30" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+  <circle cx="248" cy="164" r="14" fill="#0f172a"/>
+  <!-- Top control pill -->
+  <rect x="164" y="100" width="72" height="14" rx="7" fill="#1e293b"/>
+  <circle cx="184" cy="107" r="2.5" fill="#cbd5e1"/>
+  <circle cx="200" cy="107" r="3" fill="#c2410c"/>
+  <circle cx="216" cy="107" r="2.5" fill="#cbd5e1"/>
+</svg>

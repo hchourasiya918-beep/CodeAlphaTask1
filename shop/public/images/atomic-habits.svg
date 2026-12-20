@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff8ee"/>
+      <stop offset="100%" stop-color="#f3e8d8"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#44403c" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#44403c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <ellipse cx="204" cy="248" rx="92" ry="13" fill="url(#shadow)"/>
+  <!-- Spine & cover -->
+  <g transform="translate(128 42)">
+    <rect x="10" y="6" width="136" height="196" rx="6" fill="#ffffff"/>
+    <rect x="0" y="0" width="138" height="202" rx="6" fill="#1e3a5f"/>
+    <rect x="0" y="0" width="16" height="202" rx="4" fill="#142942"/>
+    <rect x="26" y="28" width="96" height="4" rx="2" fill="#f59e0b"/>
+    <text x="76" y="72" text-anchor="middle" fill="#ffffff" font-family="Georgia, serif" font-size="22" font-weight="700">Atomic</text>
+    <text x="76" y="98" text-anchor="middle" fill="#ffffff" font-family="Georgia, serif" font-size="22" font-weight="700">Habits</text>
+    <!-- Minimal atom rings -->
+    <g transform="translate(76 138)" fill="none" stroke="#f59e0b" stroke-width="2" opacity="0.85">
+      <ellipse rx="28" ry="10" transform="rotate(25)"/>
+      <ellipse rx="28" ry="10" transform="rotate(-25)"/>
+      <circle r="4" fill="#f59e0b"/>
+    </g>
+    <text x="76" y="184" text-anchor="middle" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="10" letter-spacing="2">JAMES CLEAR</text>
+  </g>
+</svg>
