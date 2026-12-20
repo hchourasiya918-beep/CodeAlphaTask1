@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # MiniShop
 
 A modern, full-stack demo e-commerce storefront built with **Express.js**, **SQLite (`node:sqlite`)**, and **vanilla HTML/CSS/JS** — featuring custom studio product artwork, strict CSP security headers, atomic checkout transactions, and zero native build steps.
@@ -31,3 +32,7 @@ npm test
 ```
 
 See [shop/README.md](shop/README.md) for full API documentation, environment variables, and architecture notes.
+=======
+# CodeAlphaTask1
+Task 1
+>>>>>>> 5c20378dc05d3216ac8f9689e22d923460870640

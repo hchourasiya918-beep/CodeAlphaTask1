@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout – MiniShop</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="site" id="site-header"></header>
+  <main class="container">
+    <h1>Checkout</h1>
+    <div id="content"><p class="muted">Loading…</p></div>
+  </main>
+  <footer class="site">MiniShop demo store</footer>
+
+  <script src="/app.js"></script>
+  <script>
+    const content = document.getElementById('content');
+    const FREE_OVER = 99900, FEE = 4900;
+
+    (async () => {
+      const user = await initPage();
+      if (!user) { location.href = '/login.html?next=' + encodeURIComponent('/checkout.html'); return; }
+
+      const cart = Cart.get();
+      if (cart.length === 0) { location.href = '/cart.html'; return; }
+
+      const products = await Promise.all(cart.map((i) => API.get('/api/products/' + i.id)));
+      const lines = cart.map((i, idx) => ({ p: products[idx], qty: i.qty }));
+      const subtotal = lines.reduce((s, l) => s + l.p.price * l.qty, 0);
+      const fee = subtotal >= FREE_OVER ? 0 : FEE;
+
+      content.innerHTML = `
+        <div class="two-col">
+          <form class="panel form wide" id="form" novalidate>
+            <h2>Delivery details</h2>
+            <div id="error"></div>
+            <div class="field"><label for="name">Full name</label><input id="name" required autocomplete="name" value="${esc(user.name)}"></div>
+            <div class="field"><label for="phone">Phone</label><input id="phone" required autocomplete="tel" inputmode="tel"></div>
+            <div class="field"><label for="address">Address</label><textarea id="address" rows="3" required autocomplete="street-address"></textarea></div>
+            <div class="row2">
+              <div class="field"><label for="city">City</label><input id="city" required autocomplete="address-level2"></div>
+              <div class="field"><label for="pincode">PIN code</label><input id="pincode" required inputmode="numeric" maxlength="6" autocomplete="postal-code"></div>
+            </div>
+            <p class="muted" style="font-size:.88rem">Demo store: no real payment is taken. Orders are placed as "confirmed" (pay on delivery).</p>
+            <button class="btn block" id="place" type="submit">Place order · ${money(subtotal + fee)}</button>
+          </form>
+          <aside class="panel">
+            <h2>Your items</h2>
+            ${lines.map((l) => `<div class="summary-row"><span>${esc(l.p.name)} × ${l.qty}</span><span>${money(l.p.price * l.qty)}</span></div>`).join('')}
+            <div class="summary-row"><span>Shipping</span><span>${fee === 0 ? 'Free' : money(fee)}</span></div>
+            <div class="summary-row total"><span>Total</span><span>${money(subtotal + fee)}</span></div>
+          </aside>
+        </div>`;
+
+      document.getElementById('form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('place');
+        const errBox = document.getElementById('error');
+        errBox.innerHTML = '';
+        btn.disabled = true;
+        try {
+          const order = await API.post('/api/orders', {
+            items: Cart.get(),
+            shipping: {
+              name: document.getElementById('name').value,
+              phone: document.getElementById('phone').value,
+              address: document.getElementById('address').value,
+              city: document.getElementById('city').value,
+              pincode: document.getElementById('pincode').value,
+            },
+          });
+          Cart.clear();
+          location.href = '/orders.html?placed=' + order.id;
+        } catch (err) {
+          if (err.status === 401) { location.href = '/login.html?next=' + encodeURIComponent('/checkout.html'); return; }
+          errBox.innerHTML = `<div class="msg err">${esc(err.message)}</div>`;
+          btn.disabled = false;
+        }
+      });
+    })().catch((e) => { content.innerHTML = `<p class="msg err">${esc(e.message)}</p>`; });
+  </script>
+</body>
+</html>

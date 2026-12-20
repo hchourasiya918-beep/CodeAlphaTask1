@@ -1,4 +1,15 @@
+<<<<<<< HEAD
 shop/.session_secret
 node_modules/
 .env
 .env.*
+=======
+node_modules/
+.env
+.env.*
+.session_secret
+shop.db
+shop.db-shm
+shop.db-wal
+*.log
+>>>>>>> 5c20378dc05d3216ac8f9689e22d923460870640
